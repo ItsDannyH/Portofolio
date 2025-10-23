@@ -1,0 +1,133 @@
+/* Student Number: 88767 */
+body{
+  background-image: url(../images/background.jpg);
+  font-family: 'Courier New', Courier, monospace;
+  margin-left: 20px;
+  font-weight: bold;
+}
+
+.topnav {
+  background-color: #333;
+  overflow: hidden;
+}
+/* Link style */
+.topnav a {
+  float: left;
+  color: #f2f2f2;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-size: 17px;
+}
+
+/* Link style on hover */
+.topnav a:hover {
+  background-color: #ddd;
+  color: black;
+}
+
+/* colour added to active link */
+.topnav a.active {
+  background-color: #1d04aa;
+  color: white;
+}
+/* this is all for the buttons to style, giving them a shadow effect on hover and actually being pressed when clicked */
+    .button {
+        background-color: #00039e;
+        border: none;
+        color: rgb(68, 68, 68);
+        padding: 20px 50px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 24px;
+        border-radius: 16px;
+        cursor: pointer;
+        margin-top: 20px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+      }
+
+      .button:hover {
+        background-color: #00039e; 
+        border: none;
+        color: white;
+        padding: 20px 50px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 24px;
+        border-radius: 16px;
+        box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24), 0 17px 50px 0 rgba(0,0,0,0.19);
+        cursor: pointer;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+      }
+      .button:active {
+        background-color: #00039e;
+        transform: translateY(4px);
+        cursor: pointer;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+      }
+      /* this is the square for everything to fit inside, it's also scalng according to the size of the browser window */
+      .square {
+        margin-top: 10px;
+        border: 5px solid rgba(138, 138, 138, 0.404);
+        background-color: #cfcfcf;
+        text-align: center;
+        border-radius: 16px;
+        width: 32vw;
+        height: 40vw;
+      }
+      /* style all input fields */
+      input{
+        width: 50%;
+        height: 30px;
+        border: solid gray 3px;
+        border-radius: 4px;
+        margin-top: 2vw;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+      }
+      /* the dropdown selection styling */
+      select{
+        font-size: 20px;
+        text-align: center;
+        width: 20%;
+        height: 40px;
+        border: solid gray 3px;
+        border-radius: 4px;
+        margin-top: 2vw;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+      }
+      /* centre everything in the square */
+      .content {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        font-size: 2em;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+        margin: 1vw;
+      }
+      /* centre the text answer and some styling */
+  .answer {
+    border: 5px solid rgba(138, 138, 138, 0.404);
+    background-color: #130082;
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    font-size: 60px;
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+  }
+  /* centers everything on the page */
+.flex-container{
+  display: flex;
+  justify-content: center;
+}

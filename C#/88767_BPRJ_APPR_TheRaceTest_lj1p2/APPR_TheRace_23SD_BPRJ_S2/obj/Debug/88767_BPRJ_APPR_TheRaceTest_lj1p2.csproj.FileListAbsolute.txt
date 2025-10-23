@@ -1,0 +1,10 @@
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\bin\Debug\APPR_TheRace_23SD_BPRJ_S2.exe.config
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\bin\Debug\APPR_TheRace_23SD_BPRJ_S2.exe
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\bin\Debug\APPR_TheRace_23SD_BPRJ_S2.pdb
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\88767_BPRJ_APPR_TheRaceTest_lj1p2.csproj.AssemblyReference.cache
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\APPR_TheRace_23SD_BPRJ_S2.Properties.Resources.resources
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\88767_BPRJ_APPR_TheRaceTest_lj1p2.csproj.GenerateResource.cache
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\88767_BPRJ_APPR_TheRaceTest_lj1p2.csproj.CoreCompileInputs.cache
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\APPR_TheRace_23SD_BPRJ_S2.exe
+C:\Users\Danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\APPR_TheRace_23SD_BPRJ_S2.pdb
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\88767_BPRJ_APPR_TheRaceTest_lj1p2\APPR_TheRace_23SD_BPRJ_S2\obj\Debug\APPR_TheRace_23SD_BPRJ_S2.Form1.resources

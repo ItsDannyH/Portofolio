@@ -1,0 +1,30 @@
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.exe.config
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.exe
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.pdb
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.AssemblyReference.cache
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.Form1.resources
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.Properties.Resources.resources
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.GenerateResource.cache
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.CoreCompileInputs.cache
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.exe
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\StartScreen\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.pdb
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.exe.config
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.exe
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.pdb
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.AssemblyReference.cache
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.Form1.resources
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.Properties.Resources.resources
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.GenerateResource.cache
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.CoreCompileInputs.cache
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.exe
+C:\Users\danny\Documents\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.pdb
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.exe.config
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.exe
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\bin\Debug\MysteryNumber.pdb
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.AssemblyReference.cache
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.Form1.resources
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.Properties.Resources.resources
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.GenerateResource.cache
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.csproj.CoreCompileInputs.cache
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.exe
+C:\Users\danny\OneDrive - ROC Ter AA\APPR\MysteryNumber\MysteryNumber\obj\Debug\MysteryNumber.pdb

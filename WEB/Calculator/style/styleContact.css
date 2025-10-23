@@ -1,0 +1,132 @@
+/* Student Number: 88767 */
+body{
+    /* background-color: #FFFFDD; Ik vind deze kleur niet mooi*/
+    background-image: url(../images/background.jpg);
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    color: white;
+    margin: auto;
+}
+
+.topnav {
+    background-color: #333;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  /* Link style */
+  .topnav a {
+    float: left;
+    color: #f2f2f2;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-size: 17px;
+  }
+  
+ /* Link style on hover */
+  .topnav a:hover {
+    background-color: #ddd;
+    color: black;
+  }
+  
+/* colour added to active link */
+  .topnav a.active {
+    background-color: #1d04aa;
+    color: white;
+  }
+  /* Style inputs */
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    margin-bottom: 16px;
+    resize: vertical;
+  }
+ 
+
+  /* Style the container/contact section */
+  .container {
+    border-radius: 5px;
+    padding: 10px;
+    align-items: center;
+    margin: auto;
+  }
+ 
+  /* Create two columns that float next to eachother */
+  .column {
+    width: 35vw;
+    padding: 20px;
+    margin: auto;
+    color: white;
+  }
+
+  /* Clear floats after the columns */
+  .row:after {
+    content: "";
+    display: table;
+    clear: both;
+
+  }
+  /* this is for both buttons, styled and some margins to keep them seperated from eachother. */
+  .button {
+    background-color: #00039e;
+    border: none;
+    color: rgb(255, 255, 255);
+    padding: 20px 50px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 24px;
+    border-radius: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    width: 12vw;
+    margin-left: 2vw;
+  }
+
+  .button:hover {
+    background-color: #00039e; 
+    border: none;
+    color: white;
+    padding: 20px 50px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 24px;
+    border-radius: 16px;
+    box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24), 0 17px 50px 0 rgba(0,0,0,0.19);
+    cursor: pointer;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+  }
+  .button:active {
+    background-color: #00039e;
+    transform: translateY(4px);
+    cursor: pointer;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+  }
+  /* selecting both buttons together to move them to the centre */
+  .buttons{
+    display: flex;
+    align-content: center;
+    margin-left: -2.5vw;
+  }
+  /* square made for the answer */
+  .square {
+    margin-top: 10px;
+    border: 5px solid rgba(138, 138, 138, 0.404);
+    background-color: #cfcfcf;
+    text-align: center;
+    border-radius: 16px;
+    width: 30vw;
+    height: auto;
+    margin:auto;
+  }
+  /* to give the actual text answer some margin for it to be centered in the square */
+  .answer {
+    margin: 1vw;
+  }
+ 
