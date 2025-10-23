@@ -1,0 +1,49 @@
+volumes:
+    sockdata:
+    dbdata:
+
+networks:
+    default:
+        driver: bridge
+    traefik:
+        external: true
+        name: traefik_webgateway
+
+services:
+    db:
+        image: mysql:8.1
+        restart: unless-stopped
+        networks:
+            - default
+        volumes:
+            - dbdata:/var/lib/mysql
+        environment:
+            MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+            MYSQL_DATABASE: ${DB_NAME}
+            MYSQL_USER: ${DB_USER}
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+
+    httpd:
+        build: ./docker/httpd/
+        restart: unless-stopped
+        networks:
+            - default
+            - traefik
+        volumes: &appvolumes
+            - sockdata:/sock
+            - ./app:/var/www/html
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=traefik_webgateway"
+            - "traefik.http.routers.dari_todo.entrypoints=web-secure"
+            - "traefik.http.routers.dari_todo.rule=Host($WWL_RULE_HOSTS)"
+            - "traefik.http.routers.dari_todo.tls.certResolver=wwl_apps"
+            - "traefik.http.routers.dari_todo.service=dari_todo@docker"
+            - "traefik.http.services.dari_todo.loadbalancer.server.port=8080"
+
+    phpfpm:
+        build: ./docker/phpfpm/
+        restart: unless-stopped
+        networks:
+            - default
+        volumes: *appvolumes

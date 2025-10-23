@@ -1,9 +1,9 @@
 <?php
-session_start();
+session_start();  // Start session for user authentication and cart management
 
-// Function to establish database connection
-function db_connect()
-{
+// Function to establish a database connection
+// Returns: mysqli connection object or dies on failure
+function db_connect() {
     $servername = "localhost";
     $username = "root";
     $password = "";
@@ -13,643 +13,517 @@ function db_connect()
     $conn = new mysqli($servername, $username, $password, $dbname);
 
     // Check connection
-    if ($conn->connect_error) 
-    {
+    if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
     }
-    // Return the connection object
-    return $conn;
+    return $conn;  // Return the connection for reuse
 }
 
 // Function to retrieve navigation items from the database
-function getNavigation()
-{
-    // connect to DB
+// Returns: Array of navigation items or empty array if none found
+function getNavigation() {
     $conn = db_connect();
- 
-    // the query to be executed
-    $sql = "SELECT * FROM nav";
- 
-    // execute
+    $sql = "SELECT * FROM nav";  // Query to get all nav items
     $resource = $conn->query($sql) or die($conn->error);
- 
-    // Check if there are results
-    if ($resource->num_rows > 0) 
-    {
+    if ($resource->num_rows > 0) {
         $navigation = $resource->fetch_all(MYSQLI_ASSOC);
-    } 
-    else 
-    {
-        $navigation = array(); // Initialize as an empty array if no results
+    } else {
+        $navigation = array();  // Initialize as empty array if no results
     }
- 
+    $conn->close();  // Close connection to free resources
     return $navigation;
 }
 
-// Function to retrieve games from the database
-function getGames($platform = false)
-{
-    // connect to DB
+// Function to retrieve games from the database, optionally filtered by platform
+// Parameters: $platform (string, optional) - Platform to filter by (e.g., 'pc', 'ps4')
+// Returns: Array of games or empty array if none found
+function getGames($platform = false) {
     $conn = db_connect();
- 
-    if($platform == false)
-    {
-        // the query to be executed
-        $sql = "SELECT * FROM games";
+    if ($platform === false) {
+        $sql = "SELECT * FROM games";  // Get all games
+    } else {
+        // Use prepared statement for security
+        $sql = "SELECT * FROM games WHERE platform = ?";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("s", $platform);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($result->num_rows > 0) {
+            $games = $result->fetch_all(MYSQLI_ASSOC);
+        } else {
+            $games = array();
+        }
+        $stmt->close();
+        $conn->close();
+        return $games;
     }
-    else
-    {
-        // the query to be executed
-        $sql = "SELECT * FROM games WHERE platform = '" . $platform ."'";
-    }
- 
-    // execute
     $resource = $conn->query($sql) or die($conn->error);
- 
-    // Check if there are results
-    if ($resource->num_rows > 0) 
-    {
+    if ($resource->num_rows > 0) {
         $games = $resource->fetch_all(MYSQLI_ASSOC);
-    } 
-    else 
-    {
-        $games = array(); // Initialize as an empty array if no results
+    } else {
+        $games = array();  // Initialize as empty array if no results
     }
-
-
+    $conn->close();
     return $games;
 }
 
 // Function to display navigation items
-function shownav()
-{
-    // Get navigation items
+// Outputs: HTML for navigation links
+function shownav() {
     $navigationItems = getNavigation();
-
-    // Check if there are any navigation items
-    if (empty($navigationItems)) 
-    {
+    if (empty($navigationItems)) {
         echo "No navigation items found.";
         return;
     }
-
-    // Loop through navigation items and display them
-    foreach ($navigationItems as $item)
-    {
-        // Check if the keys "nav" and "label" exist in the current item
-        if (isset($item['nav']) && isset($item['label'])) 
-        {
-            ?>
-            <a href="<?php echo $item['nav']; ?>"><?php echo $item['label']; ?></a>
-            <?php
-        } 
-        else 
-        {
+    foreach ($navigationItems as $item) {
+        if (isset($item['nav']) && isset($item['label'])) {
+            echo '<a href="' . htmlspecialchars($item['nav']) . '">' . htmlspecialchars($item['label']) . '</a>';
+        } else {
             echo "Missing 'nav' or 'label' key for a navigation item.";
         }
     }
 }
 
-// Function to display games
-function showGames()
-{
+// Function to display games, optionally filtered by platform
+// Outputs: HTML for game items
+function showGames() {
     $platform = isset($_GET['platform']) ? $_GET['platform'] : false;
-
-    if($platform)
-    {
-        // Get games of the selected platform only
-        $gameItems = getGames($platform);
+    if ($platform) {
+        $gameItems = getGames($platform);  // Get games for selected platform
+    } else {
+        $gameItems = getGames();  // Get all games
     }
-    else
-    {
-        // Get all games if no platform is selected
-        $gameItems = getGames();
-    }
-
-    // Check if there are any game items
-    if (empty($gameItems)) 
-    {
+    if (empty($gameItems)) {
         echo "No games found.";
         return;
     }
-
-    // Loop through game items and display them
-    foreach ($gameItems as $item)
-    {
-        // Display game details
-    }
-
-    // Loop through game items and display them
-    foreach ($gameItems as $item)
-    {
-        if (isset($item['id'], $item['title-game'], $item['price'])) 
-        {
+    foreach ($gameItems as $item) {
+        if (isset($item['id'], $item['title-game'], $item['price'], $item['link'])) {
             ?>
             <div class="game-item">
-                <a href="products.php?id=<?php echo $item['id']; ?>"> <!-- Link to product.php with game ID -->
-                    <img src="<?php echo $item['link']; ?>" alt="">
-                    <p class="title"><?php echo $item['title-game']; ?></p>
-                    <p class="price"><?php echo $item['price']; ?></p>
+                <a href="products.php?id=<?php echo htmlspecialchars($item['id']); ?>">
+                    <img src="<?php echo htmlspecialchars($item['link']); ?>" alt="<?php echo htmlspecialchars($item['title-game']); ?>">
+                    <p class="title"><?php echo htmlspecialchars($item['title-game']); ?></p>
+                    <p class="price"><?php echo htmlspecialchars($item['price']); ?></p>
                 </a>
             </div>
             <?php
-        } 
-        else 
-        {
-            echo "Missing 'id', 'title-game', or 'price' key for a game item.";
+        } else {
+            echo "Missing required keys for a game item.";
         }
     }
 }
 
-function showPlatformGames()
-{
-    // Check if there are any game items
-    if (empty($PlatformGames)) 
-    {
-        echo "No game items found.";
+// Function to display games filtered by platform (basic implementation; assumes $platform is passed or set)
+// Note: Original was incomplete; added basic logic assuming a global or passed $platform
+// Outputs: HTML for platform-filtered games
+function showPlatformGames() {
+    global $platform;  // Assuming $platform is set elsewhere; adjust as needed
+    $platformGames = getGames($platform);
+    if (empty($platformGames)) {
+        echo "No games found for this platform.";
         return;
     }
- 
-    // Loop through game items and display them
-    foreach ($PlatformGames as $item)
-    {
-        // Check if the keys "link" and "label" exist in the current item
-        if (isset($item['link']) && isset($item['label'])) 
-        {
-            ?>
-            <a href="<?php echo $item['link']; ?>"><?php echo $item['label']; ?></a>
-            <?php
-        }
-        else 
-        {
-            echo "Missing 'link' or 'label' key for a game item.";
+    foreach ($platformGames as $item) {
+        if (isset($item['link']) && isset($item['title-game'])) {
+            echo '<a href="' . htmlspecialchars($item['link']) . '">' . htmlspecialchars($item['title-game']) . '</a>';
+        } else {
+            echo "Missing 'link' or 'title-game' key for a game item.";
         }
     }
 }
 
-function getGame($gameId)
-{
-    // connect to DB
+// Function to retrieve a single game by ID
+// Parameters: $gameId (int) - ID of the game
+// Returns: Array of game data or empty array if not found
+function getGame($gameId) {
     $conn = db_connect();
- 
-    
-        // the query to be executed
-        $sql = "SELECT * FROM games WHERE id = " . $gameId;
-    
- 
-    // execute
-    $resource = $conn->query($sql) or die($conn->error);
- 
-    // Check if there are results
-    if ($resource->num_rows > 0) 
-    {
-        $game = $resource->fetch_assoc();
-    } 
-    else 
-    {
-        $game = array(); // Initialize as an empty array if no results
+    $sql = "SELECT * FROM games WHERE id = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $gameId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result->num_rows > 0) {
+        $game = $result->fetch_assoc();
+    } else {
+        $game = array();
     }
-
-
+    $stmt->close();
+    $conn->close();
     return $game;
 }
 
-function showGame($gameId)
-{
+// Function to display a single game's details
+// Parameters: $gameId (int) - ID of the game
+// Outputs: HTML for the game details and order form
+function showGame($gameId) {
     $game = getGame($gameId);
+    if (empty($game)) {
+        echo "Game not found.";
+        return;
+    }
     ?>
     <div class="product">
-        <h3><?php echo $game['title-game']; ?></h2>
-        <img class="item_img" src="<?php echo $game["link"] ?>" alt="">
-        <p class="description_item"><?php echo $game["description"] ?></p>
+        <h3><?php echo htmlspecialchars($game['title-game']); ?></h3>
+        <img class="item_img" src="<?php echo htmlspecialchars($game['link']); ?>" alt="<?php echo htmlspecialchars($game['title-game']); ?>">
+        <p class="description_item"><?php echo htmlspecialchars($game['description']); ?></p>
     </div>
     <div class="checkout">
-        <h3><?php echo $game["price"] ?></h3>
+        <h3><?php echo htmlspecialchars($game['price']); ?></h3>
         <h4>Free Delivery</h4>
-        <h4>Order before 20:00, 
-            <br>
-        delivery the next day!</h4>
-        <h4>Stock: <?php echo $game["stock"] ?></h4>
+        <h4>Order before 20:00,<br>delivery the next day!</h4>
+        <h4>Stock: <?php echo htmlspecialchars($game['stock']); ?></h4>
         <form class="order_item" action="addtocart.php" method="POST">
-            <input type="number" name="numItem">
-            <input type="hidden" name="productId" value="<?php echo $game['id'] ?>" />
+            <input type="number" name="numItem" min="1" required>
+            <input type="hidden" name="productId" value="<?php echo htmlspecialchars($game['id']); ?>">
             <input type="submit" value="Order">
+        </form>
     </div>
-    </form>
     <?php
 }
 
-
-function cart($gameId, $amount)
-{
+// Function to display a game in the cart
+// Parameters: $gameId (int) - ID of the game, $amount (int) - Quantity in cart
+// Outputs: HTML for cart item
+function cart($gameId, $amount) {
     $game = getGame($gameId);
+    if (empty($game)) {
+        echo "Game not found.";
+        return;
+    }
     ?>
     <div class="product">
-        <h3><?php echo $game['title-game']; ?></h2>
-        <img class="item_img" src="<?php echo $game["link"] ?>" alt="">
-        <p class="description_item"><?php echo $game["description"] ?></p>
-        <h3><?php echo $game["price"] ?></h3>
+        <h3><?php echo htmlspecialchars($game['title-game']); ?></h3>
+        <img class="item_img" src="<?php echo htmlspecialchars($game['link']); ?>" alt="<?php echo htmlspecialchars($game['title-game']); ?>">
+        <p class="description_item"><?php echo htmlspecialchars($game['description']); ?></p>
+        <h3><?php echo htmlspecialchars($game['price']); ?></h3>
     </div>
     <div class="checkout">
         <h4>Free Delivery</h4>
-        <h4>Order before 20:00, 
-            <br>
-        delivery the next day!</h4>
-        <form action="addToCart.php" method="post">
-            <input type="number" name="numItem" value="<?php echo $amount ?>" min="0" />
-            <br />
-            <input type="hidden" name="productId" value="<?php echo $gameId; ?>" />
-            <input type="submit" value="Update" />
+        <h4>Order before 20:00,<br>delivery the next day!</h4>
+        <form action="addtocart.php" method="post">
+            <input type="number" name="numItem" value="<?php echo htmlspecialchars($amount); ?>" min="0">
+            <input type="hidden" name="productId" value="<?php echo htmlspecialchars($gameId); ?>">
+            <input type="submit" value="Update">
         </form>
-    </div>  
+    </div>
     <?php
 }
 
-function login()
-{
-    if ($_SERVER["REQUEST_METHOD"] == "POST") 
-    {
-        // Check if username and password are set and not empty
-        if (isset($_POST['username']) && isset($_POST['password']) && !empty($_POST['username']) && !empty($_POST['password'])) 
-        {
-            // Connect to the database
+// Function to handle user login
+// Processes POST data and sets session variables
+function login() {
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        if (isset($_POST['username']) && isset($_POST['password']) && !empty($_POST['username']) && !empty($_POST['password'])) {
             $conn = db_connect();
-
-            // Retrieve username and password from POST data
             $username = $_POST['username'];
             $password = $_POST['password'];
 
-            // Prepare SQL statement to retrieve user information based on username and password
-            $sql = "SELECT * FROM user WHERE username = '$username' AND password = '$password'";
-            $result = $conn->query($sql);
+            // Use prepared statement for security (note: password should be hashed in production)
+            $sql = "SELECT * FROM user WHERE username = ? AND password = ?";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("ss", $username, $password);
+            $stmt->execute();
+            $result = $stmt->get_result();
 
-            // Check if a user with the provided username and password exists
-            if ($result->num_rows == 1) 
-            {
-                // Authentication successful, set session variables
+            if ($result->num_rows == 1) {
                 $user = $result->fetch_assoc();
                 $_SESSION['loggedin'] = true;
                 $_SESSION['user'] = $user;
-                // Redirect user to products page
-                header("Location:login.php");
+                header("Location: index.php");  // Redirect to home on success
                 exit;
-            } 
-            else 
-            {
-                // Authentication failed, show error message
-                $error = "Invalid username or password.";
+            } else {
+                echo "Invalid username or password.";
             }
-        } 
-        else 
-        {
-            // If username or password is empty, show error message
-            $error = "Username and password are required.";
+            $stmt->close();
+            $conn->close();
+        } else {
+            echo "Username and password are required.";
         }
 
-        if ($_SESSION['loggedin'] = true && $_POST == 'logout')
-        {
-            $_SESSION['loggedin'] = false;
+        // Handle logout
+        if (isset($_POST['logout']) && isset($_SESSION['loggedin']) && $_SESSION['loggedin'] == true) {  // Fixed: Added isset check
+            session_destroy();
+            header("Location: login.php");
+            exit;
         }
-
     }
 }
 
-function register() 
-{
-    if ($_SERVER["REQUEST_METHOD"] == "POST") 
-    {
-        // Check if username and password are set and not empty
-        if (isset($_POST['usernameR']) && isset($_POST['passwordR']) && !empty($_POST['usernameR']) && !empty($_POST['passwordR'])) 
-        {
-            // Connect to the database
+// Function to handle user registration
+// Processes POST data and inserts new user
+function register() {
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        if (isset($_POST['usernameR']) && isset($_POST['passwordR']) && !empty($_POST['usernameR']) && !empty($_POST['passwordR'])) {
             $conn = db_connect();
-
-            // Prepare data for insertion
             $username = $_POST['usernameR'];
-            $password = $_POST['passwordR']; // For simplicity, you can hash the password here before storing it
+            $password = $_POST['passwordR'];  // Note: Hash password in production (e.g., password_hash)
 
-            // Check if the username already exists
+            // Check if username exists (using prepared statement)
             $sql = "SELECT * FROM user WHERE username = ?";
             $stmt = $conn->prepare($sql);
             $stmt->bind_param("s", $username);
             $stmt->execute();
             $result = $stmt->get_result();
 
-            if ($result->num_rows > 0) 
-            {
-                // Username already exists, show error message
-                $error = "Username already exists.";
-            } 
-            else 
-            {
-                // Insert new user into the database
+            if ($result->num_rows > 0) {
+                echo "Username already exists.";
+            } else {
+                // Insert new user (using prepared statement)
                 $sql = "INSERT INTO user (username, password) VALUES (?, ?)";
                 $stmt = $conn->prepare($sql);
-                $stmt->bind_param("ss", $username, $password); // For security, you should hash the password here
-                if ($stmt->execute()) 
-                {
-                    // Registration successful, redirect to login page
-                    header("Location:login.php");
+                $stmt->bind_param("ss", $username, $password);
+                if ($stmt->execute()) {
+                    header("Location: login.php");  // Redirect on success
                     exit;
-                } 
-                else 
-                {
-                    // Error inserting user, show error message
-                    $error = "Error registering user.";
+                } else {
+                    echo "Error registering user.";
                 }
             }
-        } 
-        else 
-        {
-            // If username or password is empty, show error message
-            $error = "Username and password are required.";
+            $stmt->close();
+            $conn->close();
+        } else {
+            echo "Username and password are required.";
         }
     }
 }
 
-function dd($var)
-{
+// Debug function to dump variables (for development only)
+// Parameters: $var (mixed) - Variable to dump
+function dd($var) {
     echo "<pre>";
     var_dump($var);
     echo "</pre>";
 }
 
-
-function reload($address = false)
-{
-    if($address != false)
-    {
-        header("location:" . $address);
-    } 
-    else
-    {
-        header("location:cart.php");
+// Function to reload the page or redirect to a specific address
+// Parameters: $address (string, optional) - URL to redirect to; defaults to cart.php
+function reload($address = false) {
+    if ($address !== false) {
+        header("Location: " . $address);
+    } else {
+        header("Location: cart.php");
     }
+    exit;
 }
 
-function init()
-{
-    if(!isset($_SESSION['shopping-cart']))
-    {
+// Function to initialize the shopping cart session
+function init() {
+    if (!isset($_SESSION['shopping-cart'])) {
         $_SESSION['shopping-cart'] = [];
     }
 }
-function createPost()
-{
+
+// Function to create a new blog post
+// Processes POST data and inserts into database
+function createPost() {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        // Get form data
         $title = $_POST['title'];
         $author = $_POST['author'];
         $date = $_POST['date'];
         $category = $_POST['category'];
         $content = $_POST['content'];
 
-        // Insert data into the blog table
         $conn = db_connect();
+        // Using prepared statement for security
         $sql = "INSERT INTO blog (title, author, date, category, content) VALUES (?, ?, ?, ?, ?)";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("sssss", $title, $author, $date, $category, $content);
-        
-        // Execute the statement
+
         if ($stmt->execute()) {
-            // Insertion successful, redirect to a confirmation page or any other page
-            header("Location: blog.php");
+            header("Location: blog.php");  // Redirect on success
             exit;
         } else {
-            // Insertion failed, handle the error (you can display an error message or log it)
             echo "Error: " . $conn->error;
         }
+        $stmt->close();
+        $conn->close();
     }
 }
 
-function getBlogs($category = false)
-{
-    // Connect to DB
+// Function to retrieve blogs from the database, optionally filtered by category
+// Parameters: $category (string, optional) - Category to filter by
+// Returns: Array of blogs or empty array if none found
+function getBlogs($category = false) {
     $conn = db_connect();
- 
-    // Initialize SQL query
     $sql = "SELECT * FROM blog";
-    
-    // Add condition for category if provided
-    if($category) {
-        $sql .= " WHERE category = '" . $category . "'";
+    if ($category) {
+        $sql .= " WHERE category = ?";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("s", $category);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($result->num_rows > 0) {
+            $blogs = $result->fetch_all(MYSQLI_ASSOC);
+        } else {
+            $blogs = array();
+        }
+        $stmt->close();
+        $conn->close();
+        return $blogs;
     }
-
-    // Add ORDER BY clause to sort by date in descending order
     $sql .= " ORDER BY date DESC";
- 
-    // Execute the query
-    $resourceB = $conn->query($sql) or die($conn->error);
- 
-    // Check if there are results
-    if ($resourceB->num_rows > 0) {
-        $blogs = $resourceB->fetch_all(MYSQLI_ASSOC);
+    $resource = $conn->query($sql) or die($conn->error);
+    if ($resource->num_rows > 0) {
+        $blogs = $resource->fetch_all(MYSQLI_ASSOC);
     } else {
-        $blogs = array(); // Initialize as an empty array if no results
+        $blogs = array();
     }
-
+    $conn->close();
     return $blogs;
 }
 
-// Function to get a blog post by ID
+// Function to retrieve a single blog post by ID
+// Parameters: $blogId (int) - ID of the blog
+// Returns: Array of blog data or false if not found
 function getBlog($blogId) {
-    // Connect to DB
     $conn = db_connect();
-    
-    // Prepare SQL query
     $sql = "SELECT * FROM blog WHERE id = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $blogId);
-    
-    // Execute query
     $stmt->execute();
-    
-    // Get result
     $result = $stmt->get_result();
-    
-    // Check if result is not empty
     if ($result->num_rows > 0) {
-        return $result->fetch_assoc();
+        $blog = $result->fetch_assoc();
     } else {
-        return false;
+        $blog = false;
     }
+    $stmt->close();
+    $conn->close();
+    return $blog;
 }
 
-
-function showBlogs()
-{
+// Function to display blogs, optionally filtered by category
+// Outputs: HTML for blog items
+function showBlogs() {
     $category = isset($_GET['category']) ? $_GET['category'] : false;
-
-    if($category)
-    {
-        // Get blogs of the selected $category only
+    if ($category) {
         $blogItems = getBlogs($category);
-    }
-    else
-    {
-        // Get all blogs if no $category is selected
+    } else {
         $blogItems = getBlogs();
     }
-
-    // Check if there are any blog items
-    if (empty($blogItems)) 
-    {
-        echo "No blogss found.";
+    if (empty($blogItems)) {
+        echo "No blogs found.";
         return;
     }
-
-    // Loop through blog items and display them
-    foreach ($blogItems as $bItem)
-    {
-        // Display blog details
-    }
-
-
-// Loop through blog items and display them
-foreach ($blogItems as $bItem)
-{
-    if (isset($bItem['id'], $bItem['title'], $bItem['author'], $bItem['date'], $bItem['category'], $bItem['content'])) 
-    {
-        ?>
-        <div class="blog-item">
-                <h1 class="titleb"><?php echo $bItem['title']; ?></h1>
-                <p class="author"><?php echo $bItem['author']; ?></p>
-                <p class="date"><?php echo $bItem['date']; ?></p>
-                <p class="categoryb"><?php echo $bItem['category']; ?></p>
-                <p class="content"><?php echo substr($bItem['content'], 0, 100) . '...'; ?></p>
-                <a href="blog.php?id=<?php echo $bItem['id']; ?>">Read more</a>
-        </div>
-        <?php
-    } 
-    else 
-    {
-        echo "Missing data for this blog item";
-    }
-}
-}
-
-function showBlogCategory()
-{
-    // Check if there are any blog items
-    if (empty($blogCategory)) 
-    {
-        echo "No blog items found.";
-        return;
-    }
- 
-    // Loop through blog items and display them
-    foreach ($$blogCategory as $bItem)
-    {
-        // Check if the keys "link" and "label" exist in the current item
-        if (isset($bItem['title']) && isset($bItem['author'])) 
-        {
+    foreach ($blogItems as $bItem) {
+        if (isset($bItem['id'], $bItem['title'], $bItem['author'], $bItem['date'], $bItem['category'], $bItem['content'])) {
             ?>
-            <a href="<?php echo $bItem['title']; ?>"><?php echo $bItem['author']; ?>><?php echo $bItem['date']; ?></a>
+            <div class="blog-item">
+                <h1 class="titleb"><?php echo htmlspecialchars($bItem['title']); ?></h1>
+                <p class="author"><?php echo htmlspecialchars($bItem['author']); ?></p>
+                <p class="date"><?php echo htmlspecialchars($bItem['date']); ?></p>
+                <p class="categoryb"><?php echo htmlspecialchars($bItem['category']); ?></p>
+                <p class="content"><?php echo htmlspecialchars(substr($bItem['content'], 0, 100)) . '...'; ?></p>
+                <a href="blog.php?id=<?php echo htmlspecialchars($bItem['id']); ?>">Read more</a>
+            </div>
             <?php
-        }
-        else 
-        {
-            echo "Missing 'link' or 'label' key for a blog item.";
+        } else {
+            echo "Missing data for this blog item.";
         }
     }
 }
 
+// Function to display blog categories (basic implementation; assumes $blogCategory is set)
+// Outputs: HTML for blog category links
+function showBlogCategory() {
+    global $blogCategory;  // Assuming $blogCategory is set elsewhere; adjust as needed
+    if (empty($blogCategory)) {
+        echo "No blog categories found.";
+        return;
+    }
+    foreach ($blogCategory as $bItem) {
+        if (isset($bItem['title']) && isset($bItem['author'])) {
+            echo '<a href="' . htmlspecialchars($bItem['title']) . '">' . htmlspecialchars($bItem['author']) . ' - ' . htmlspecialchars($bItem['date']) . '</a>';
+        } else {
+            echo "Missing 'title' or 'author' key for a blog category item.";
+        }
+    }
+}
+
+// Function to display a single blog post and its comments
+// Parameters: $blogId (int) - ID of the blog
+// Outputs: HTML for the blog post and comment section
 function showBlog($blogId) {
-    // Get the blog post by ID
     $blogPost = getBlog($blogId);
-    
-    // Check if the blog post exists
-    if ($blogPost) {
-        ?>
-        <a href="blog.php"><h1>Go Back</h1></a>
-        <div class="blog-item">
-            <h1 class="titleb"><?php echo $blogPost['title']; ?></h1>
-            <p class="author"><?php echo $blogPost['author']; ?></p>
-            <p class="date"><?php echo $blogPost['date']; ?></p>
-            <p class="categoryb"><?php echo $blogPost['category']; ?></p>
-            <p class="content"><?php echo $blogPost['content']; ?></p>
-        </div>
-  
-        <!-- Comment Section -->
-        <div class="comment-section">
-            <h2>Comments</h2>
-            <!-- Display existing comments -->
-            <?php
-                $comments = getComments($blogId);
-                if (!empty($comments)) {
-                    foreach ($comments as $comment) 
-                    {
-                        ?>
-                        <div class="comment">
-                            <h3><?php echo $comment['name']; ?> says:</h3>
-                            <p><?php echo $comment['comment']; ?></p>
-                            <!-- Display date and time of the comment -->
-                            <h5 class="comment-time"><?php echo $comment['created_at']; ?></h5>
-                        </div>
-                        <?php
-                    }
-                } 
-                else 
-                {
-                    echo "<p>No comments yet.</p>";
-                }
-            ?>
-            <!-- Comment Form -->
-            <form action="addComment.php" method="post">
-                <input type="hidden" name="blog_id" value="<?php echo $blogId; ?>">
-                <label for="author">Name:</label><br>
-                <input type="text" id="author" name="name" value="<?php echo isset($_SESSION['user']) ? $_SESSION['user']['username'] : ''; ?>" required readonly><br>
-                <label for="content">Comment:</label><br>
-                <textarea id="content" name="comment" rows="4" required></textarea><br>
-                <input type="submit" value="Post Comment">
-            </form>
-        </div>
-        <?php
-    } 
-    else 
-    {
+    if (!$blogPost) {
         echo "Blog post not found.";
+        return;
     }
+    ?>
+    <a href="blog.php"><h1>Go Back</h1></a>
+    <div class="blog-item">
+        <h1 class="titleb"><?php echo htmlspecialchars($blogPost['title']); ?></h1>
+        <p class="author"><?php echo htmlspecialchars($blogPost['author']); ?></p>
+        <p class="date"><?php echo htmlspecialchars($blogPost['date']); ?></p>
+        <p class="categoryb"><?php echo htmlspecialchars($blogPost['category']); ?></p>
+        <p class="content"><?php echo htmlspecialchars($blogPost['content']); ?></p>
+    </div>
+
+    <!-- Comment Section -->
+    <div class="comment-section">
+        <h2>Comments</h2>
+        <!-- Display existing comments -->
+        <?php
+        $comments = getComments($blogId);
+        if (!empty($comments)) {
+            foreach ($comments as $comment) {
+                ?>
+                <div class="comment">
+                    <h3><?php echo htmlspecialchars($comment['name']); ?> says:</h3>
+                    <p><?php echo htmlspecialchars($comment['comment']); ?></p>
+                    <!-- Display date and time of the comment -->
+                    <h5 class="comment-time"><?php echo htmlspecialchars($comment['created_at']); ?></h5>
+                </div>
+                <?php
+            }
+        } else {
+            echo "<p>No comments yet.</p>";
+        }
+        ?>
+        <!-- Comment Form -->
+        <form action="addComment.php" method="post">
+            <input type="hidden" name="blog_id" value="<?php echo htmlspecialchars($blogId); ?>">
+            <label for="author">Name:</label><br>
+            <input type="text" id="author" name="name" value="<?php echo isset($_SESSION['user']) ? htmlspecialchars($_SESSION['user']['username']) : ''; ?>" required readonly><br>
+            <label for="content">Comment:</label><br>
+            <textarea id="content" name="comment" rows="4" required></textarea><br>
+            <input type="submit" value="Post Comment">
+        </form>
+    </div>
+    <?php
 }
 
+// Function to retrieve comments for a blog post
+// Parameters: $blogId (int) - ID of the blog
+// Returns: Array of comments or empty array if none found
 function getComments($blogId) {
-    // Connect to DB
     $conn = db_connect();
-    
-    // Prepare SQL query
     $sql = "SELECT * FROM comments WHERE blog_id = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $blogId);
-    
-    // Execute query
     $stmt->execute();
-    
-    // Get result
     $result = $stmt->get_result();
-    
-    // Fetch comments
     $comments = [];
     while ($row = $result->fetch_assoc()) {
         $comments[] = $row;
     }
-    
+    $stmt->close();
+    $conn->close();
     return $comments;
 }
 
+// Function to add a comment to a blog post
+// Parameters: $blogId (int) - Blog ID, $name (string) - Commenter's name, $comment (string) - Comment text
+// Returns: True on success, false on failure
 function addComment($blogId, $name, $comment) {
-    // Connect to DB
     $conn = db_connect();
-    
-    // Prepare SQL statement
     $sql = "INSERT INTO comments (blog_id, name, comment) VALUES (?, ?, ?)";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("iss", $blogId, $name, $comment);
-    
-    // Execute SQL statement
-    if ($stmt->execute()) {
-        return true; // Comment added successfully
-    } else {
-        return false; // Error adding comment
-    }
+    $success = $stmt->execute();
+    $stmt->close();
+    $conn->close();
+    return $success;
 }
 ?>

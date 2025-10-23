@@ -1,0 +1,62 @@
+volumes:
+  sockdata:
+  dbdata:
+
+networks:
+  default:
+    driver: bridge
+  traefik:
+    external: true
+    name: traefik_webgateway
+
+services:
+  db:
+    image: mysql:8.1
+    restart: unless-stopped
+    networks:
+      - default
+    volumes:
+      - dbdata:/var/lib/mysql
+    ports:
+      - "33124:3306"
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  httpd:
+    build: ./docker/httpd/
+    restart: unless-stopped
+    networks:
+      - default
+      - traefik
+    volumes: &appvolumes
+      - sockdata:/sock
+      - ./app:/var/www/html
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_webgateway"
+      - "traefik.http.routers.dari_todo.entrypoints=web-secure"
+      - "traefik.http.routers.dari_todo.rule=Host(`dari-todo.dev.wwlholding.com`)"
+      - "traefik.http.routers.dari_todo.tls.certResolver=wwl_apps"
+      - "traefik.http.routers.dari_todo.service=dari_todo@docker"
+      - "traefik.http.services.dari_todo.loadbalancer.server.port=8080"
+    depends_on:
+      - phpfpm
+
+  phpfpm:
+    build:
+      context: ./docker/phpfpm/
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    networks:
+      - default
+    volumes: *appvolumes
+    depends_on:
+      db:
+        condition: service_healthy
